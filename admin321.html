@@ -1,0 +1,258 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Admin - Franklin's Lectures</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;700&family=Outfit:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        :root {
+            --primary: #0f0f23;
+            --secondary: #1a1a3e;
+            --accent: #00ffc8;
+            --accent-2: #ff6b6b;
+            --text: #ffffff;
+            --text-muted: #8892b0;
+            --glass: rgba(26, 26, 62, 0.7);
+        }
+        body {
+            font-family: 'DM Sans', sans-serif;
+            background: var(--primary);
+            color: var(--text);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+        .login-card {
+            background: var(--glass);
+            backdrop-filter: blur(20px);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: 20px;
+            padding: 40px;
+            width: 100%;
+            max-width: 400px;
+            text-align: center;
+        }
+        .login-card h2 {
+            font-family: 'Outfit', sans-serif;
+            font-size: 1.5rem;
+            margin-bottom: 8px;
+        }
+        .login-card p {
+            color: var(--text-muted);
+            margin-bottom: 32px;
+        }
+        input {
+            width: 100%;
+            padding: 16px 20px;
+            background: rgba(255, 255, 255, 0.05);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: 12px;
+            color: var(--text);
+            font-size: 1rem;
+            margin-bottom: 16px;
+        }
+        input:focus {
+            outline: none;
+            border-color: var(--accent);
+        }
+        .btn {
+            font-family: 'Outfit', sans-serif;
+            width: 100%;
+            padding: 16px;
+            background: linear-gradient(135deg, var(--accent), #00cc9f);
+            color: var(--primary);
+            border: none;
+            border-radius: 12px;
+            font-size: 1rem;
+            font-weight: 600;
+            cursor: pointer;
+        }
+        .btn:hover { transform: translateY(-2px); }
+        .error { color: var(--accent-2); margin-top: 12px; display: none; }
+        .admin-panel { display: none; padding: 40px; max-width: 1000px; width: 100%; }
+        .admin-panel.active { display: block; }
+        .admin-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 40px; }
+        .admin-stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 20px; margin-bottom: 40px; }
+        .admin-stat-card {
+            background: var(--glass);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: 12px;
+            padding: 24px;
+            text-align: center;
+        }
+        .admin-stat-value {
+            font-family: 'Outfit', sans-serif;
+            font-size: 2rem;
+            font-weight: 700;
+            color: var(--accent);
+        }
+        .admin-actions { display: flex; gap: 16px; margin-bottom: 40px; flex-wrap: wrap; }
+        .btn-download {
+            background: var(--accent);
+            color: var(--primary);
+            padding: 12px 24px;
+            border: none;
+            border-radius: 12px;
+            cursor: pointer;
+            font-weight: 600;
+        }
+        .btn-secondary {
+            background: rgba(255, 255, 255, 0.1);
+            color: var(--text);
+            padding: 12px 24px;
+            border: none;
+            border-radius: 12px;
+            cursor: pointer;
+        }
+        .table-wrapper {
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: 12px;
+            overflow-x: auto;
+        }
+        table { width: 100%; border-collapse: collapse; font-size: 0.9rem; }
+        th, td { padding: 12px; text-align: left; border-bottom: 1px solid rgba(255, 255, 255, 0.1); }
+        th { color: var(--text-muted); text-transform: uppercase; font-size: 0.75rem; }
+        @media (max-width: 600px) { .admin-stats { grid-template-columns: 1fr; } }
+    </style>
+</head>
+<body>
+    <div class="login-card" id="loginCard">
+        <h2>Admin Login</h2>
+        <p>Enter credentials to access dashboard</p>
+        <input type="text" id="username" placeholder="Username">
+        <input type="password" id="password" placeholder="Password">
+        <button class="btn" onclick="login()">Login</button>
+        <p class="error" id="loginError">Invalid credentials</p>
+    </div>
+
+    <div class="admin-panel" id="adminPanel">
+        <div class="admin-header">
+            <h2>Admin Dashboard - Franklin's Lectures</h2>
+            <button class="btn-secondary" onclick="logout()">Logout</button>
+        </div>
+        
+        <div class="admin-stats">
+            <div class="admin-stat-card">
+                <div class="admin-stat-value" id="totalLeads">0</div>
+                <div class="admin-stat-label">Total Leads</div>
+            </div>
+            <div class="admin-stat-card">
+                <div class="admin-stat-value" id="totalTests">0</div>
+                <div class="admin-stat-label">Tests Completed</div>
+            </div>
+            <div class="admin-stat-card">
+                <div class="admin-stat-value" id="avgScore">0</div>
+                <div class="admin-stat-label">Average IQ</div>
+            </div>
+        </div>
+
+        <div class="admin-actions">
+            <button class="btn-download" onclick="exportCSV()">Download CSV</button>
+            <button class="btn-download" onclick="exportJSON()">Download JSON</button>
+        </div>
+
+        <h3 style="margin-bottom: 16px; font-family: 'Outfit', sans-serif;">Leads Data</h3>
+        <div class="table-wrapper">
+            <table>
+                <thead>
+                    <tr>
+                        <th>Name</th>
+                        <th>Email</th>
+                        <th>Phone</th>
+                        <th>College</th>
+                        <th>Course</th>
+                        <th>Year</th>
+                        <th>Date</th>
+                    </tr>
+                </thead>
+                <tbody id="leadsBody"></tbody>
+            </table>
+        </div>
+    </div>
+
+    <script>
+        function login() {
+            const u = document.getElementById('username').value;
+            const p = document.getElementById('password').value;
+            if (u === '123' && p === '123') {
+                document.getElementById('loginCard').style.display = 'none';
+                document.getElementById('adminPanel').classList.add('active');
+                loadData();
+            } else {
+                document.getElementById('loginError').style.display = 'block';
+            }
+        }
+
+        function logout() {
+            document.getElementById('loginCard').style.display = 'block';
+            document.getElementById('adminPanel').classList.remove('active');
+            document.getElementById('username').value = '';
+            document.getElementById('password').value = '';
+        }
+
+        function loadData() {
+            const leads = JSON.parse(localStorage.getItem('iq_leads') || '[]');
+            const results = JSON.parse(localStorage.getItem('iq_results') || '[]');
+            
+            document.getElementById('totalLeads').textContent = leads.length;
+            document.getElementById('totalTests').textContent = results.length;
+            
+            if (results.length > 0) {
+                const avg = Math.round(results.reduce((sum, r) => sum + r.score, 0) / results.length);
+                document.getElementById('avgScore').textContent = avg;
+            }
+            
+            const tbody = document.getElementById('leadsBody');
+            if (leads.length > 0) {
+                tbody.innerHTML = leads.map(l => `
+                    <tr>
+                        <td>${l.fullName || l.full_name || ''}</td>
+                        <td>${l.email || ''}</td>
+                        <td>${l.phone || ''}</td>
+                        <td>${l.college || ''}</td>
+                        <td>${l.course || ''}</td>
+                        <td>${l.year || ''}</td>
+                        <td>${l.timestamp ? new Date(l.timestamp).toLocaleDateString() : ''}</td>
+                    </tr>
+                `).join('');
+            } else {
+                tbody.innerHTML = '<tr><td colspan="7" style="text-align:center;color:var(--text-muted)">No leads yet</td></tr>';
+            }
+        }
+
+        function exportCSV() {
+            const leads = JSON.parse(localStorage.getItem('iq_leads') || '[]');
+            if (leads.length === 0) { alert('No data'); return; }
+            const headers = ['Name', 'Email', 'Phone', 'College', 'Course', 'Year', 'Date'];
+            const rows = leads.map(l => [l.fullName || l.full_name, l.email, l.phone, l.college, l.course, l.year, l.timestamp ? new Date(l.timestamp).toLocaleDateString() : '']);
+            const csv = [headers, ...rows].map(r => r.join(',')).join('\n');
+            downloadFile(csv, 'leads.csv', 'text/csv');
+        }
+
+        function exportJSON() {
+            const leads = JSON.parse(localStorage.getItem('iq_leads') || '[]');
+            if (leads.length === 0) { alert('No data'); return; }
+            downloadFile(JSON.stringify(leads, null, 2), 'leads.json', 'application/json');
+        }
+
+        function downloadFile(content, filename, type) {
+            const blob = new Blob([content], { type });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = filename;
+            a.click();
+            URL.revokeObjectURL(url);
+        }
+
+        document.addEventListener('keypress', function(e) {
+            if (e.key === 'Enter') login();
+        });
+    </script>
+</body>
+</html>
